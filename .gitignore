@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ChromaDB / Vector DB data
+db/
+chroma_data/
+
+# Environment
+.env
+*.env
+!.env.example
+
+# Test data
+test-docs/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

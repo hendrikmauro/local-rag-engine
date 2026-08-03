@@ -1,0 +1,13 @@
+# RAG-Prototyp — Python Dependencies
+# Alle Pakete lokal, keine Cloud-Abhängigkeiten
+
+fastapi==0.139.2
+uvicorn==0.51.0
+python-multipart==0.0.32
+chromadb==1.5.9
+pypdf==6.14.2
+python-docx==1.2.0
+ollama==0.6.2
+tiktoken==0.9.0
+pytest==9.1.1
+httpx==0.28.1

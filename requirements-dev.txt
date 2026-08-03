@@ -1,0 +1,4 @@
+# RAG-Prototyp — Dev-Only Dependencies
+# Nur für lokale Entwicklung, nicht für Docker/Production
+
+reportlab==5.0.0

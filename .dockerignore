@@ -1,0 +1,15 @@
+# RAG-Prototyp — .dockerignore
+# Reduziert Build-Context Größe
+
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+db/
+*.egg-info/
+.git/
+.gitignore
+*.md
+.env

@@ -1,0 +1,82 @@
+# RAG-Prototyp — Docker Compose Deployment
+#
+# 3 Services: API (FastAPI) + Ollama (LLM + Embedding) + Frontend (statisch via API)
+# Alle Daten bleiben lokal. Kein externer Netzwerkzugriff.
+#
+# Verwendung:
+#   docker compose up -d
+#   # Warte bis Ollama Modelle geladen sind
+#   # Öffne http://localhost:8000
+
+services:
+  # --- Ollama (LLM + Embedding Modelle) ---
+  ollama:
+    image: ollama/ollama:latest
+    container_name: rag-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    # GPU Support (Nvidia) — auskommentieren wenn GPU vorhanden
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  # --- RAG API (FastAPI + Frontend) ---
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rag-api
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - EMBEDDING_MODEL=nomic-embed-text:v1.5
+      - LLM_MODEL=qwen3:14b
+    volumes:
+      - rag-db:/app/db
+      - ./demo-docs:/app/demo-docs:ro
+    depends_on:
+      ollama:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  # --- Modell-Initializer (One-Shot: lädt Modelle herunter) ---
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: rag-ollama-init
+    depends_on:
+      ollama:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command: >
+      "ollama pull nomic-embed-text:v1.5 &&
+       ollama pull qwen3:14b &&
+       echo 'Modelle erfolgreich geladen'"
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    restart: "no"
+
+volumes:
+  ollama-models:
+    name: rag-ollama-models
+  rag-db:
+    name: rag-db

@@ -1,0 +1,15 @@
+"""Core module — RAG-Engine (Loaders, Chunking, Database, Query, Ingest)."""
+
+from .config import (
+    PROJECT_DIR, DB_PATH, TEST_DOCS_DIR, COLLECTION_NAME,
+    EMBEDDING_MODEL, LLM_MODEL,
+    CHUNK_SIZE, CHUNK_OVERLAP, TOP_K,
+    SUPPORTED_EXTENSIONS,
+)
+
+__all__ = [
+    "PROJECT_DIR", "DB_PATH", "TEST_DOCS_DIR", "COLLECTION_NAME",
+    "EMBEDDING_MODEL", "LLM_MODEL",
+    "CHUNK_SIZE", "CHUNK_OVERLAP", "TOP_K",
+    "SUPPORTED_EXTENSIONS",
+]
